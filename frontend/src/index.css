@@ -1,0 +1,92 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #0f1115;
+  color: #e6e6e6;
+}
+
+header.topbar {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #22262e;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header.topbar h1 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: #171a21;
+  border: 1px solid #22262e;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9aa4b2;
+}
+
+.stream-frame {
+  width: 100%;
+  border-radius: 6px;
+  background: #000;
+  display: block;
+}
+
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.event-card {
+  display: flex;
+  gap: 0.75rem;
+  background: #1d212a;
+  border-radius: 6px;
+  padding: 0.6rem;
+}
+
+.event-card img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.event-card .meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.event-card .time {
+  font-size: 0.75rem;
+  color: #9aa4b2;
+}
