@@ -7,6 +7,11 @@ load_dotenv()
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 ESP32_STREAM_URL = os.getenv("ESP32_STREAM_URL", "")
+MOTION_ENABLED = os.getenv("MOTION_ENABLED", "true").lower() == "true"
+MOTION_CHECK_INTERVAL = float(os.getenv("MOTION_CHECK_INTERVAL", "0.5"))  # seconds between compared frames
+MOTION_PIXEL_THRESHOLD = int(os.getenv("MOTION_PIXEL_THRESHOLD", "25"))  # 0-255 brightness change that counts
+MOTION_MIN_AREA = float(os.getenv("MOTION_MIN_AREA", "0.02"))  # fraction of the image that must change
+MOTION_COOLDOWN = float(os.getenv("MOTION_COOLDOWN", "10"))  # seconds between alerts
 CORS_ORIGIN = os.getenv("CORS_ORIGIN", "http://localhost:5173")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

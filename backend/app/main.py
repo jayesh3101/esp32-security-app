@@ -1,13 +1,13 @@
 import asyncio
 import json
 
-import httpx
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config
+from .camera import CameraHub
 from .db import list_events
 from .telegram_poller import poll_telegram
 
@@ -44,9 +44,13 @@ async def _broadcast_event(event) -> None:
             connected_sockets.discard(socket)
 
 
+camera = CameraHub(_broadcast_event)
+
+
 @app.on_event("startup")
-async def start_poller():
+async def start_background_tasks():
     asyncio.create_task(poll_telegram(_broadcast_event))
+    asyncio.create_task(camera.run())
 
 
 @app.get("/api/events")
@@ -54,25 +58,28 @@ def get_events(limit: int = 50):
     return [_serialize_event(e) for e in list_events(limit)]
 
 
+@app.get("/api/camera/status")
+def camera_status():
+    return {"connected": camera.connected, "motion_enabled": config.MOTION_ENABLED}
+
+
 @app.get("/api/stream")
 async def proxy_stream():
-    """Proxies the ESP32's existing /stream endpoint so the browser never needs the camera's IP."""
-    client = httpx.AsyncClient(timeout=None)
-    req = client.build_request("GET", config.ESP32_STREAM_URL)
-    response = await client.send(req, stream=True)
+    """Re-serves the frames of the single shared camera connection (also used for motion detection)."""
+    if not config.ESP32_STREAM_URL:
+        raise HTTPException(status_code=503, detail="ESP32_STREAM_URL not set")
 
     async def forward():
-        try:
-            async for chunk in response.aiter_bytes():
-                yield chunk
-        finally:
-            await response.aclose()
-            await client.aclose()
+        async for frame in camera.frames():
+            yield (
+                b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: "
+                + str(len(frame)).encode()
+                + b"\r\n\r\n"
+                + frame
+                + b"\r\n"
+            )
 
-    return StreamingResponse(
-        forward(),
-        media_type=response.headers.get("content-type", "multipart/x-mixed-replace"),
-    )
+    return StreamingResponse(forward(), media_type="multipart/x-mixed-replace; boundary=frame")
 
 
 @app.websocket("/ws/events")
