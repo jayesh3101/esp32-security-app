@@ -90,3 +90,7 @@ header.topbar h1 {
   font-size: 0.75rem;
   color: #9aa4b2;
 }
+
+.login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 10px; }
+.login input, .login button { padding: 8px; font-size: 1rem; }
+.login .error { color: #d33; margin: 0; }

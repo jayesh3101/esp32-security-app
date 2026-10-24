@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from dotenv import load_dotenv
 
@@ -20,3 +21,13 @@ OFFSET_FILE = os.path.join(BASE_DIR, "storage", "telegram_offset.txt")
 DB_PATH = os.path.join(BASE_DIR, "storage", "events.db")
 
 os.makedirs(PHOTO_DIR, exist_ok=True)
+
+# Login: fail closed - with no DASHBOARD_PASSWORD set, nobody can log in.
+DASHBOARD_USER = os.getenv("DASHBOARD_USER", "admin")
+DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "")
+SESSION_SECRET = os.getenv("SESSION_SECRET", "") or secrets.token_urlsafe(32)  # unset = logins reset on restart
+SESSION_HOURS = int(os.getenv("SESSION_HOURS", "12"))
+MAX_FAILED_LOGINS = int(os.getenv("MAX_FAILED_LOGINS", "5"))
+LOCKOUT_SECONDS = int(os.getenv("LOCKOUT_SECONDS", "300"))
+AUDIT_LOG = os.path.join(BASE_DIR, "storage", "audit.log")
+FRONTEND_DIST = os.path.join(os.path.dirname(BASE_DIR), "frontend", "dist")
