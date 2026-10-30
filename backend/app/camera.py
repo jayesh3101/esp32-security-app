@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 import httpx
 from PIL import Image, ImageChops, ImageFilter
 
-from . import config
+from . import config, detector, notify
 from .db import save_event
 
 SOI = b"\xff\xd8"
@@ -49,6 +49,7 @@ class CameraHub:
         if not config.ESP32_STREAM_URL:
             print("ESP32_STREAM_URL not set, camera/motion detection disabled.")
             return
+        await asyncio.to_thread(detector.preload)
         while True:
             try:
                 timeout = httpx.Timeout(10, read=15)
@@ -92,8 +93,7 @@ class CameraHub:
         try:
             moved = await asyncio.to_thread(self._detect, frame)
             if moved and now - self._last_alert >= config.MOTION_COOLDOWN:
-                self._last_alert = now
-                await self._raise_alert(frame)
+                await self._handle_motion(frame, now)
         except Exception:
             traceback.print_exc()
 
@@ -118,10 +118,18 @@ class CameraHub:
         changed = mask.histogram()[255]
         return changed / (ANALYSIS_SIZE[0] * ANALYSIS_SIZE[1]) >= config.MOTION_MIN_AREA
 
-    async def _raise_alert(self, frame: bytes) -> None:
+    async def _handle_motion(self, frame: bytes, now: float) -> None:
+        """Motion seen: ask the AI what moved, and only alert for the kinds the user wants."""
+        detections = await asyncio.to_thread(detector.detect, frame)
+        label, caption = detector.summarize(detections)
+        if label not in config.ALERT_ON:
+            return  # e.g. shadows/lighting changes when ALERT_ON excludes plain 'motion'; cooldown not spent
+        self._last_alert = now
+        photo = await asyncio.to_thread(detector.annotate, frame, detections)
         filename = f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.jpg"
         with open(os.path.join(config.PHOTO_DIR, filename), "wb") as f:
-            f.write(frame)
-        event = save_event(caption="Motion detected (camera)", photo_filename=filename)
-        print(f"Motion detected, event {event.id} saved.")
+            f.write(photo)
+        event = save_event(caption=caption, photo_filename=filename)
+        print(f"{caption}, event {event.id} saved.")
         await self.on_event(event)
+        await notify.send_telegram_photo(caption, photo)

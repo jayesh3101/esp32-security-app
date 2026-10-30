@@ -15,6 +15,13 @@ MOTION_MIN_AREA = float(os.getenv("MOTION_MIN_AREA", "0.02"))  # fraction of the
 MOTION_COOLDOWN = float(os.getenv("MOTION_COOLDOWN", "10"))  # seconds between alerts
 CORS_ORIGIN = os.getenv("CORS_ORIGIN", "http://localhost:5173")
 
+# AI classification (person / vehicle / animal) on the frame where motion was seen.
+AI_ENABLED = os.getenv("AI_ENABLED", "true").lower() == "true"
+AI_MIN_SCORE = float(os.getenv("AI_MIN_SCORE", "0.5"))  # 0-1 confidence needed to count a detection
+# Which kinds of motion raise an alert. Remove "motion" to ignore anything the AI can't name (fewest false alarms).
+ALERT_ON = {a.strip() for a in os.getenv("ALERT_ON", "person,vehicle,animal,motion").split(",") if a.strip()}
+TELEGRAM_ALERTS = os.getenv("TELEGRAM_ALERTS", "true").lower() == "true"  # backend sends its own Telegram alerts
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PHOTO_DIR = os.path.join(BASE_DIR, "storage", "photos")
 OFFSET_FILE = os.path.join(BASE_DIR, "storage", "telegram_offset.txt")
@@ -31,3 +38,6 @@ MAX_FAILED_LOGINS = int(os.getenv("MAX_FAILED_LOGINS", "5"))
 LOCKOUT_SECONDS = int(os.getenv("LOCKOUT_SECONDS", "300"))
 AUDIT_LOG = os.path.join(BASE_DIR, "storage", "audit.log")
 FRONTEND_DIST = os.path.join(os.path.dirname(BASE_DIR), "frontend", "dist")
+
+MODEL_PATH = os.path.join(BASE_DIR, "storage", "models", "ssd_mobilenet_v1_12.onnx")
+MODEL_URL = "https://github.com/onnx/models/raw/main/validated/vision/object_detection_segmentation/ssd-mobilenetv1/model/ssd_mobilenet_v1_12.onnx"

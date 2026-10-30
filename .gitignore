@@ -10,3 +10,4 @@ backend/storage/events.db
 backend/storage/telegram_offset.txt
 .env
 backend/storage/audit.log
+backend/storage/models/
