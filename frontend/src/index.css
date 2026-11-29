@@ -90,3 +90,31 @@ header.topbar h1 {
   font-size: 0.75rem;
   color: #9aa4b2;
 }
+
+.login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 10px; }
+.login input, .login button { padding: 8px; font-size: 1rem; }
+.login .error { color: #d33; margin: 0; }
+
+.column { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.hint { color: #9aa4b2; margin: 0.5rem 0; }
+.login .link { background: none; border: none; color: #6ea8fe; cursor: pointer; padding: 4px; font-size: 0.9rem; }
+.camera-list { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.camera-list li { display: flex; align-items: center; gap: 0.5rem; background: #1d212a; border-radius: 6px; padding: 0.3rem 0.5rem; }
+.camera-list li.selected { outline: 1px solid #6ea8fe; }
+.camera-pick { flex: 1; display: flex; align-items: center; gap: 0.5rem; background: none; border: none; color: inherit; font-size: 1rem; cursor: pointer; text-align: left; padding: 0.3rem; }
+.camera-pick small { color: #9aa4b2; margin-left: auto; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #666; flex-shrink: 0; }
+.dot.on { background: #3fb950; }
+.code { font-family: ui-monospace, Consolas, monospace; font-size: 1.1rem; letter-spacing: 0.15em; background: #0f1115; padding: 0.2rem 0.5rem; border-radius: 4px; }
+.small { font-size: 0.75rem; padding: 4px 8px; }
+.small.danger { color: #f85149; }
+.add-camera { display: flex; gap: 0.5rem; }
+.add-camera input { flex: 1; padding: 8px; font-size: 1rem; min-width: 0; }
+.add-camera button { padding: 8px 12px; }
+.error { color: #d33; }
+
+@media (max-width: 800px) {
+  .dashboard { grid-template-columns: 1fr; padding: 1rem; }
+}
+
+.button { display: inline-block; padding: 8px 14px; background: #2a6df4; color: #fff; border-radius: 6px; text-decoration: none; }

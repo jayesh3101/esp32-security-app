@@ -4,8 +4,16 @@ __pycache__/
 venv/
 node_modules/
 dist/
-backend/storage/photos/*
-!backend/storage/photos/.gitkeep
-backend/storage/events.db
-backend/storage/telegram_offset.txt
 .env
+*.env.local
+
+# Runtime data: database, photos, AI model, logs, Telegram offsets (the folder is re-created on start)
+backend/storage/
+
+# Local test identity of the fake camera
+backend/tools/fake_camera.json
+
+# Never commit keys
+*.pem
+oracle_key
+oracle_key.pub

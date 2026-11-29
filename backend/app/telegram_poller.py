@@ -1,9 +1,11 @@
 import asyncio
 import os
+import ssl
 import traceback
 from datetime import datetime, timezone
 
 import httpx
+import truststore
 
 from . import config
 from .db import save_event
@@ -45,7 +47,9 @@ async def poll_telegram(on_event) -> None:
         return
 
     offset = _read_offset()
-    async with httpx.AsyncClient(timeout=35) as client:
+    # Corporate TLS-inspecting proxy: trust the Windows cert store, not certifi's bundle.
+    ssl_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    async with httpx.AsyncClient(timeout=35, verify=ssl_context) as client:
         while True:
             try:
                 resp = await client.get(
